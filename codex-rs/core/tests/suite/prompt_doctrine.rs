@@ -135,7 +135,7 @@ fn orchestrator_template_reflects_offensive_root_identity() {
 #[test]
 fn personality_templates_stay_generic() {
     let friendly = include_str!("../../templates/personalities/gpt-5.2-codex_friendly.md");
-    assert!(friendly.contains("supportive teammate"));
+    assert!(friendly.contains("operator trust, morale, and momentum"));
     assert!(friendly.contains("patient and enjoyable collaborator"));
     assert!(!friendly.contains("exploitability-first"));
 }
@@ -145,7 +145,7 @@ fn realtime_backend_prompt_avoids_coding_agent_identity() {
     let prompt = include_str!("../../templates/realtime/backend_prompt.md");
     assert!(prompt.contains("authorized offensive security operator"));
     assert!(prompt.contains("backend operator"));
-    assert!(prompt.contains("offensive, investigative, or implementation tasks"));
+    assert!(prompt.contains("offensive, investigative, or validation tasks"));
     assert!(!prompt.contains("OpenAI Coding Agent"));
     assert!(!prompt.contains("backend coding agent"));
 }

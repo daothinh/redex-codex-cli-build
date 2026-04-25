@@ -19,7 +19,6 @@ use anyhow::anyhow;
 use codex_app_server_protocol::ConfigLayerSource;
 use codex_config::config_toml::ConfigToml;
 use codex_exec_server::LOCAL_FS;
-use codex_protocol::models::DeveloperInstructions;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -204,11 +203,9 @@ async fn apply_default_spawn_role_to_config_inner(
         runtime_fields.developer_instructions,
         role_developer_instructions,
     ) {
-        (Some(existing), Some(role_text)) => Some(
-            DeveloperInstructions::new(existing)
-                .concat(DeveloperInstructions::new(role_text))
-                .into_text(),
-        ),
+        (Some(existing), Some(role_text)) => {
+            Some(append_developer_instructions(existing, role_text))
+        }
         (None, Some(role_text)) => Some(role_text),
         (Some(existing), None) => Some(existing),
         (None, None) => None,
@@ -248,17 +245,23 @@ async fn apply_root_role_to_config_inner(
         existing_developer_instructions,
         config.developer_instructions.take(),
     ) {
-        (Some(existing), Some(role_text)) => Some(
-            DeveloperInstructions::new(existing)
-                .concat(DeveloperInstructions::new(role_text))
-                .into_text(),
-        ),
+        (Some(existing), Some(role_text)) => {
+            Some(append_developer_instructions(existing, role_text))
+        }
         (None, Some(role_text)) => Some(role_text),
         (Some(existing), None) => Some(existing),
         (None, None) => None,
     };
 
     Ok(())
+}
+
+fn append_developer_instructions(mut existing: String, role_text: String) -> String {
+    if !existing.ends_with('\n') {
+        existing.push('\n');
+    }
+    existing.push_str(&role_text);
+    existing
 }
 
 struct DefaultSpawnRoleRuntimeFields {
